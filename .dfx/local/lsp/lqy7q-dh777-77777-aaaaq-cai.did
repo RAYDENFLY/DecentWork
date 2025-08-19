@@ -1,0 +1,69 @@
+type UpdateProfileRequest = 
+ record {
+   availability: opt text;
+   bio: opt text;
+   hourlyRate: opt float64;
+   location: opt text;
+   name: opt text;
+   portfolioUrl: opt text;
+   skills: opt vec text;
+   title: opt text;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok: Profile;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok;
+ };
+type ProfileId = principal;
+type Profile = 
+ record {
+   availability: text;
+   bio: text;
+   createdAt: int;
+   hourlyRate: float64;
+   id: ProfileId;
+   location: text;
+   name: text;
+   portfolioUrl: opt text;
+   reputationScore: float64;
+   skills: vec text;
+   title: text;
+   totalJobs: nat;
+   updatedAt: int;
+ };
+type CreateProfileRequest = 
+ record {
+   availability: text;
+   bio: text;
+   hourlyRate: float64;
+   location: text;
+   name: text;
+   portfolioUrl: opt text;
+   skills: vec text;
+   title: text;
+ };
+service : {
+  /// Create a new candidate profile
+  createProfile: (request: CreateProfileRequest) -> (Result_1);
+  /// Get all profiles (for matching purposes)
+  getAllProfiles: () -> (vec Profile) query;
+  /// Get a profile by ID
+  getProfile: (profileId: ProfileId) -> (opt Profile) query;
+  /// Get profile statistics
+  getStats: () ->
+   (record {
+      averageReputation: float64;
+      totalProfiles: nat;
+    }) query;
+  /// Search profiles by skills
+  searchBySkills: (skills: vec text) -> (vec Profile) query;
+  /// Update an existing profile
+  updateProfile: (request: UpdateProfileRequest) -> (Result_1);
+  /// Update reputation score (called by job completion)
+  updateReputation: (profileId: ProfileId, newRating: float64) -> (Result);
+}

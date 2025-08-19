@@ -1,0 +1,21 @@
+// Version: 1.0.0
+type JobId__473349381 = Text;
+type MatchId__599821680 = Text;
+type MatchScore__479650047 = Float;
+type MatchStatus__932156294 =
+  {#applied; #completed; #hired; #pending; #rejected};
+type Match__80709970 =
+  {
+    candidateId : ProfileId__693746411;
+    createdAt : Int;
+    id : MatchId__599821680;
+    jobId : JobId__473349381;
+    score : MatchScore__479650047;
+    skillsMatched : [Text];
+    status : MatchStatus__932156294
+  };
+type ProfileId__693746411 = Principal;
+actor {
+  stable var matchEntries : [(MatchId__599821680, Match__80709970)];
+  stable var matchIdCounter : Nat
+};

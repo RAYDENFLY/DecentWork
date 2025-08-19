@@ -1,0 +1,51 @@
+{
+  "canisters": {
+    "candidate_profile": {
+      "main": "icp_backend/CandidateProfile.mo",
+      "type": "motoko"
+    },
+    "job_listing": {
+      "main": "icp_backend/JobListing.mo",
+      "type": "motoko"
+    },
+    "match_engine": {
+      "main": "icp_backend/MatchEngine.mo",
+      "type": "motoko"
+    },
+    "decentwork_frontend": {
+      "dependencies": [
+        "candidate_profile",
+        "job_listing", 
+        "match_engine"
+      ],
+      "frontend": {
+        "entrypoint": "dist/index.html"
+      },
+      "source": [
+        "src",
+        "dist"
+      ],
+      "type": "assets"
+    }
+  },
+  "defaults": {
+    "build": {
+      "args": "",
+      "packtool": ""
+    }
+  },
+  "output_env_file": ".env",
+  "version": 1,
+  "networks": {
+    "local": {
+      "bind": "127.0.0.1:4943",
+      "type": "ephemeral"
+    },
+    "ic": {
+      "providers": [
+        "https://ic0.app"
+      ],
+      "type": "persistent"
+    }
+  }
+}

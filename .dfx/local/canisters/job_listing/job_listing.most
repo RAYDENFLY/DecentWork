@@ -1,0 +1,28 @@
+// Version: 1.0.0
+type EmployerId__610893371 = Principal;
+type JobId__746396803 = Text;
+type JobStatus__737981097 = {#cancelled; #completed; #filled; #open};
+type JobType__856697706 = {#contract; #freelance; #fullTime; #partTime};
+type Job__460107974 =
+  {
+    applications : Nat;
+    budget : Float;
+    budgetCurrency : Text;
+    createdAt : Int;
+    deadline : ?Int;
+    description : Text;
+    employerId : EmployerId__610893371;
+    id : JobId__746396803;
+    isRemote : Bool;
+    jobType : JobType__856697706;
+    location : Text;
+    requirements : [Text];
+    skills : [Text];
+    status : JobStatus__737981097;
+    title : Text;
+    updatedAt : Int
+  };
+actor {
+  stable var jobEntries : [(JobId__746396803, Job__460107974)];
+  stable var jobIdCounter : Nat
+};

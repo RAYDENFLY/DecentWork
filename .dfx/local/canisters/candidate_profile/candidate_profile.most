@@ -1,0 +1,21 @@
+// Version: 1.0.0
+type ProfileId__419877656 = Principal;
+type Profile__330721336 =
+  {
+    availability : Text;
+    bio : Text;
+    createdAt : Int;
+    hourlyRate : Float;
+    id : ProfileId__419877656;
+    location : Text;
+    name : Text;
+    portfolioUrl : ?Text;
+    reputationScore : Float;
+    skills : [Text];
+    title : Text;
+    totalJobs : Nat;
+    updatedAt : Int
+  };
+actor {
+  stable var profileEntries : [(ProfileId__419877656, Profile__330721336)]
+};

@@ -1,0 +1,98 @@
+type UpdateJobRequest = 
+ record {
+   budget: opt float64;
+   budgetCurrency: opt text;
+   deadline: opt int;
+   description: opt text;
+   isRemote: opt bool;
+   jobType: opt JobType;
+   location: opt text;
+   requirements: opt vec text;
+   skills: opt vec text;
+   status: opt JobStatus;
+   title: opt text;
+ };
+type Result_1 = 
+ variant {
+   err: text;
+   ok;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: Job;
+ };
+type JobType = 
+ variant {
+   contract;
+   freelance;
+   fullTime;
+   partTime;
+ };
+type JobStatus = 
+ variant {
+   cancelled;
+   completed;
+   filled;
+   open;
+ };
+type JobId = text;
+type Job = 
+ record {
+   applications: nat;
+   budget: float64;
+   budgetCurrency: text;
+   createdAt: int;
+   deadline: opt int;
+   description: text;
+   employerId: EmployerId;
+   id: JobId;
+   isRemote: bool;
+   jobType: JobType;
+   location: text;
+   requirements: vec text;
+   skills: vec text;
+   status: JobStatus;
+   title: text;
+   updatedAt: int;
+ };
+type EmployerId = principal;
+type CreateJobRequest = 
+ record {
+   budget: float64;
+   budgetCurrency: text;
+   deadline: opt int;
+   description: text;
+   isRemote: bool;
+   jobType: JobType;
+   location: text;
+   requirements: vec text;
+   skills: vec text;
+   title: text;
+ };
+service : {
+  /// Create a new job listing
+  createJob: (request: CreateJobRequest) -> (Result);
+  /// Get a job by ID
+  getJob: (jobId: JobId) -> (opt Job) query;
+  /// Get jobs by employer
+  getJobsByEmployer: (employerId: EmployerId) -> (vec Job) query;
+  /// Get all open jobs
+  getOpenJobs: () -> (vec Job) query;
+  /// Get job statistics
+  getStats: () ->
+   (record {
+      averageBudget: float64;
+      openJobs: nat;
+      remoteJobs: nat;
+      totalJobs: nat;
+    }) query;
+  /// Increment application count
+  incrementApplications: (jobId: JobId) -> (Result_1);
+  /// Search jobs by location and remote preference
+  searchByLocation: (location: text, includeRemote: bool) -> (vec Job) query;
+  /// Search jobs by skills
+  searchBySkills: (skills: vec text) -> (vec Job) query;
+  /// Update an existing job
+  updateJob: (jobId: JobId, request: UpdateJobRequest) -> (Result);
+}

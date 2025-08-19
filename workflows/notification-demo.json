@@ -1,0 +1,114 @@
+{
+  "name": "DecentWork Notifications",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "decentwork-webhook",
+        "responseMode": "responseNode",
+        "responseCode": 200
+      },
+      "name": "Webhook - Job Match",
+      "type": "n8n-nodes-base.webhook",
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.recipient_type}}",
+              "operation": "equal",
+              "value2": "candidate"
+            }
+          ]
+        }
+      },
+      "name": "Is Candidate?",
+      "type": "n8n-nodes-base.if",
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "channel": "#decentwork",
+        "text": "🎯 New Job Match Alert!\n\nCandidate: {{$json.recipient_id}}\nJob: {{$json.job_id}}\nMatch Score: {{$json.match_score}}%\nMessage: {{$json.message}}",
+        "username": "DecentWork Bot"
+      },
+      "name": "Slack - Candidate Notification",
+      "type": "n8n-nodes-base.slack",
+      "position": [680, 200]
+    },
+    {
+      "parameters": {
+        "channel": "#employers",
+        "text": "💼 New Application Alert!\n\nEmployer: {{$json.recipient_id}}\nJob: {{$json.job_id}}\nMessage: {{$json.message}}",
+        "username": "DecentWork Bot"
+      },
+      "name": "Slack - Employer Notification",
+      "type": "n8n-nodes-base.slack",
+      "position": [680, 400]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"status\": \"success\", \"message\": \"Notification sent via Slack\"}"
+      },
+      "name": "Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "Webhook - Job Match": {
+      "main": [
+        [
+          {
+            "node": "Is Candidate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Candidate?": {
+      "main": [
+        [
+          {
+            "node": "Slack - Candidate Notification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack - Employer Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack - Candidate Notification": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack - Employer Notification": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

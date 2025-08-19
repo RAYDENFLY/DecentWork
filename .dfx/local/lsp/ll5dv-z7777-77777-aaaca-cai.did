@@ -1,0 +1,59 @@
+type Result_1 = 
+ variant {
+   err: text;
+   ok: vec Match;
+ };
+type Result = 
+ variant {
+   err: text;
+   ok: Match;
+ };
+type ProfileId = principal;
+type MatchStatus = 
+ variant {
+   applied;
+   completed;
+   hired;
+   pending;
+   rejected;
+ };
+type MatchScore = float64;
+type MatchRequest = 
+ record {
+   jobId: JobId;
+   maxResults: opt nat;
+   minScore: opt float64;
+ };
+type MatchId = text;
+type Match = 
+ record {
+   candidateId: ProfileId;
+   createdAt: int;
+   id: MatchId;
+   jobId: JobId;
+   score: MatchScore;
+   skillsMatched: vec text;
+   status: MatchStatus;
+ };
+type JobId = text;
+service : {
+  /// Find candidate matches for a job
+  findCandidatesForJob: (request: MatchRequest) -> (Result_1);
+  /// Find job matches for a candidate
+  findJobsForCandidate: (candidateId: ProfileId) -> (Result_1);
+  /// Get match by ID
+  getMatch: (matchId: MatchId) -> (opt Match) query;
+  /// Get matches for a candidate
+  getMatchesForCandidate: (candidateId: ProfileId) -> (vec Match) query;
+  /// Get matches for a job
+  getMatchesForJob: (jobId: JobId) -> (vec Match) query;
+  /// Get matching statistics
+  getStats: () ->
+   (record {
+      averageScore: float64;
+      successfulMatches: nat;
+      totalMatches: nat;
+    }) query;
+  /// Update match status
+  updateMatchStatus: (matchId: MatchId, status: MatchStatus) -> (Result);
+}
