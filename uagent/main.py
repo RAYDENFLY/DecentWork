@@ -24,7 +24,7 @@ AGENT_PORT = 8001
 AGENT_ENDPOINT = f"http://localhost:{AGENT_PORT}/submit"
 
 # Agentverse configuration
-AGENTVERSE_MAILBOX_KEY = "your_agentverse_mailbox_key_here"  # Replace with actual key
+AGENTVERSE_MAILBOX_KEY = ""  # Replace with actual key
 AGENTVERSE_ENDPOINT = "https://agentverse.ai"
 
 # Internet Computer configuration
@@ -41,7 +41,7 @@ agent = Agent(
     seed=AGENT_SEED,
     port=AGENT_PORT,
     endpoint=[AGENT_ENDPOINT],
-    mailbox=f"{AGENTVERSE_MAILBOX_KEY}@https://agentverse.ai"
+    mailbox=False
 )
 
 # Fund agent if needed (testnet only)

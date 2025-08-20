@@ -5,6 +5,10 @@ Chat Protocol - Handles ASI:One integration and natural language processing
 from uagents import Protocol
 from pydantic import BaseModel
 from typing import List, Optional, Dict, Any
+import re
+import sys
+sys.path.append('..')
+from main import icp_client
 
 # Data models for chat protocol
 class ChatMessage(BaseModel):
@@ -47,8 +51,31 @@ async def handle_chat_message(ctx, sender: str, msg: ChatMessage):
     )
     
     if intent == "job_search":
-        response.response = "I'll help you find relevant jobs. Let me search based on your profile..."
-        response.actions = [{"type": "search_jobs", "params": {"user_id": msg.user_id}}]
+        # Extract skills/keywords from user message
+        skills = extract_skills_from_message(msg.content)
+        job_result = await icp_client.call_canister("job_listing", "searchBySkills", {"skills": skills})
+        if job_result["success"] and job_result["data"]:
+            jobs = job_result["data"]
+            job_list = []
+            for job in jobs:
+                job_list.append(f"{job['title']} ({job['location']}) - Skills: {', '.join(job['skills'])}")
+            response.response = "Berikut pekerjaan yang cocok untukmu:\n" + "\n".join(job_list)
+        else:
+            response.response = "Maaf, tidak ditemukan pekerjaan yang cocok untuk skill: " + ", ".join(skills)
+def extract_skills_from_message(message: str) -> List[str]:
+    # Simple skill extraction: split by space, filter known keywords
+    known_skills = [
+        "react", "typescript", "javascript", "node.js", "motoko", "fullstack", "backend", "frontend", "python", "solidity", "web3", "devops", "blockchain"
+    ]
+    message_lower = message.lower()
+    found = []
+    for skill in known_skills:
+        if skill in message_lower:
+            found.append(skill)
+    # If no skill found, fallback to all words
+    if not found:
+        found = re.findall(r"\w+", message_lower)
+    return found
         
     elif intent == "post_job":
         response.response = "I can help you post a new job. What position are you looking to fill?"
